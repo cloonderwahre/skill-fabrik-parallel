@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installiert den Skill «fabrik-parallel» und seine fünf Rollen auf dieser Instanz.
+# Installiert den Skill «fabrik-parallel» und seine sechs Rollen auf dieser Instanz.
 # Aufruf aus dem entpackten Skill-Ordner:  bash scripts/installieren.sh [--projekt <pfad>]
 #   ohne Option: Skill nach ~/.claude/skills/fabrik-parallel, Rollen nach ~/.claude/agents (alle Projekte)
 #   --projekt <pfad>: Rollen zusätzlich nach <pfad>/.claude/agents (nur dieses Projekt)

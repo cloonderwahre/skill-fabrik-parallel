@@ -1,34 +1,89 @@
 #!/bin/bash
-# Fabrik parallel: legt einen Git-Worktree für ein Ticket an.
-# Aufruf im Hauptbaum:  wt-neu.sh <TICKET-ID> [basis=main] [worktree-ordner=../<projekt>-wt]
-# Liest (falls vorhanden) .fabrik/worktree-links  – ein Pfad je Zeile: wird verknüpft (nur lesen / gross)
-#        und              .fabrik/worktree-copies – ein Pfad je Zeile: wird kopiert (Läufe schreiben hinein)
-# Zeilen der Form  «ziel -> quelle»  verknüpfen <worktree>/ziel mit der absoluten quelle.
+# Fabrik parallel: Worktree für ein Ticket oder eine Bahn anlegen.
+#   wt-neu.sh <TICKET-ID> [basis=main] [worktree-ordner=../<projekt>-wt]
+#   wt-neu.sh --weiter <WORKTREE-ID> <TICKET-ID>   nächstes Ticket derselben Bahn laden
+#
+# Das Ticket wird aus dem Hauptbaum (.fabrik/tickets/<ID>.md) in den Worktree VERSCHOBEN.
+# Ab dann gibt es genau eine gültige Fassung; Nachträge kommen dorthin. Mit dem Merge
+# kehrt es in den Hauptbaum zurück.
+#
+# Liest (falls vorhanden) im Hauptbaum, ein Pfad je Zeile, # für Kommentare:
+#   .fabrik/worktree-links   wird verknüpft (nur lesen / gross); auch «ziel -> /absolute/quelle»
+#   .fabrik/worktree-copies  wird kopiert (Läufe schreiben hinein)
 set -euo pipefail
-ID="${1:?Ticket-ID fehlt}"; BASIS="${2:-main}"
-HAUPT="$(git rev-parse --show-toplevel)"
+HIER="$(cd "$(dirname "$0")" && pwd -P)"; . "$HIER/lib.sh"
+
+gueltig() { case "$1" in ''|-*|.*|*[!A-Za-z0-9._-]*) abbruch "ungültige ID «$1» (erlaubt: Buchstaben, Ziffern, . _ -)";; esac; }
+
+pruefe_ticket() { # <id>
+  [ -f "$HAUPT/.fabrik/tickets/$1.md" ] || abbruch "Ticket fehlt: $HAUPT/.fabrik/tickets/$1.md"
+  [ -n "$(writeset_aus "$HAUPT/.fabrik/tickets/$1.md")" ] || abbruch "Ticket $1 hat kein Write-Set"
+}
+
+lade_ticket() { # <id>
+  local von="$HAUPT/.fabrik/tickets/$1.md" nach="$WT/.fabrik/tickets/$1.md"
+  mkdir -p "$WT/.fabrik/tickets" "$WT/.fabrik/berichte" "$WT/.fabrik/abnahme"
+  cp "$von" "$nach"; cmp -s "$von" "$nach" || abbruch "Ticket liess sich nicht übertragen"
+  if git -C "$HAUPT" ls-files --error-unmatch ".fabrik/tickets/$1.md" >/dev/null 2>&1; then
+    git -C "$HAUPT" checkout -q HEAD -- ".fabrik/tickets/$1.md"   # versioniert: Hauptbaum sauber halten
+  else rm "$von"; fi
+  writeset_aus "$nach" > "$WT/.fabrik/writeset"
+  echo "$1" > "$WT/.fabrik/ticket"; echo "$1" >> "$WT/.fabrik/bahn"
+  git -C "$WT" rev-parse HEAD > "$WT/.fabrik/basis"
+  rm -f "$WT/.fabrik/gate-status"
+}
+
+melde() { echo "$1 $WT · Ticket $2 · Zweig $(git -C "$WT" rev-parse --abbrev-ref HEAD) · Basis $(git -C "$WT" rev-parse --short HEAD) · Write-Set $(wc -l < "$WT/.fabrik/writeset" | tr -d ' ') · Platz $(cat "$WT/.fabrik/platz")"; }
+
+HAUPT="$(hauptbaum)"
+
+if [ "${1:-}" = "--weiter" ]; then
+  gueltig "${2:-}"; gueltig "${3:-}"
+  WT="$(worktree_von "$2")"; [ -n "$WT" ] || abbruch "kein Worktree $2"
+  pruefe_ticket "$3"
+  [ -z "$(git -C "$WT" status --porcelain --untracked-files=all | grep -v ' \.fabrik/' || true)" ] ||
+    abbruch "Worktree $2 enthält uncommittete Arbeit; voriges Ticket zuerst abnehmen und committen"
+  lade_ticket "$3"; melde WEITER "$3"; exit 0
+fi
+
+ID="${1:-}"; gueltig "$ID"; BASIS="${2:-main}"
 WTDIR="${3:-$(dirname "$HAUPT")/$(basename "$HAUPT")-wt}"
 ZWEIG="$(echo "$ID" | tr '[:upper:]' '[:lower:]')"
-WT="$WTDIR/$ID"
-if [ -n "$(git -C "$HAUPT" status --porcelain --untracked-files=all | grep -v '^?? \.fabrik/tickets/' || true)" ]; then
-  echo "ABBRUCH: Hauptbaum nicht sauber" >&2; exit 1; fi
-mkdir -p "$WTDIR"
+pruefe_ticket "$ID"
+[ -z "$(git -C "$HAUPT" status --porcelain --untracked-files=all | grep -v ' \.fabrik/' || true)" ] || abbruch "Hauptbaum nicht sauber"
+[ -z "$(worktree_von "$ID")" ] || abbruch "Worktree $ID gibt es schon"
+
+# Lokal ausschliessen (nicht versioniert, gilt für alle Worktrees): Arbeitsdateien der
+# Fabrik und verknüpfte Pfade. Ohne Schrägstrich am Ende, weil «data/» in .gitignore
+# auf eine Verknüpfung namens data nicht passt.
+AUS="$(cd "$HAUPT" && cd "$(git rev-parse --git-common-dir)" && pwd)/info/exclude"
+mkdir -p "$(dirname "$AUS")"; touch "$AUS"
+[ -z "$(tail -c1 "$AUS")" ] || echo >> "$AUS"
+ausschliessen() { grep -qxF -- "$1" "$AUS" || echo "$1" >> "$AUS"; }
+ausschliessen '/.fabrik/*'; ausschliessen '!/.fabrik/tickets/'
+
+mkdir -p "$WTDIR"; WTDIR="$(cd "$WTDIR" && pwd -P)"; WT="$WTDIR/$ID"
 git -C "$HAUPT" worktree add -q -b "$ZWEIG" "$WT" "$BASIS"
-verknuepfe() { # $1 = Zeile
-  local z="$1" ziel quelle
+mkdir -p "$WT/.fabrik"; ln -sfn "$HIER" "$WT/.fabrik/bin"
+
+uebernehme() { # <links|copies> <zeile>
+  local z="$2" ziel quelle
   case "$z" in *' -> '*) ziel="${z%% -> *}"; quelle="${z##* -> }";; *) ziel="$z"; quelle="$HAUPT/$z";; esac
-  [ -e "$quelle" ] || { echo "  (fehlt, übersprungen: $quelle)"; return; }
-  mkdir -p "$(dirname "$WT/$ziel")"; [ -e "$WT/$ziel" ] || ln -s "$quelle" "$WT/$ziel"
+  ziel="${ziel%/}"; quelle="${quelle%/}"
+  [ -e "$quelle" ] || { echo "  (fehlt, übersprungen: $quelle)"; return 0; }
+  [ -z "$(git -C "$HAUPT" ls-files -- "$ziel" | head -1)" ] || { echo "  (versioniert, übersprungen: $ziel)"; return 0; }
+  ausschliessen "/$ziel"
+  mkdir -p "$(dirname "$WT/$ziel")"; [ -e "$WT/$ziel" ] && return 0
+  if [ "$1" = links ]; then ln -s "$quelle" "$WT/$ziel"; else cp -R "$quelle" "$WT/$ziel"; fi
 }
-[ -f "$HAUPT/.fabrik/worktree-links" ] && while IFS= read -r z; do [ -z "$z" ] || [ "${z#\#}" != "$z" ] || verknuepfe "$z"; done < "$HAUPT/.fabrik/worktree-links"
-[ -f "$HAUPT/.fabrik/worktree-copies" ] && while IFS= read -r z; do
-  [ -z "$z" ] || [ "${z#\#}" != "$z" ] && continue
-  [ -e "$HAUPT/$z" ] || { echo "  (fehlt, übersprungen: $z)"; continue; }
-  mkdir -p "$(dirname "$WT/$z")"; [ -e "$WT/$z" ] || cp -r "$HAUPT/$z" "$WT/$z"
-done < "$HAUPT/.fabrik/worktree-copies"
-mkdir -p "$WT/.fabrik/tickets"; echo "$ID" > "$WT/.fabrik/ticket"
-[ -f "$HAUPT/.fabrik/tickets/$ID.md" ] && cp "$HAUPT/.fabrik/tickets/$ID.md" "$WT/.fabrik/tickets/$ID.md"
-if [ -f "$WT/.fabrik/tickets/$ID.md" ]; then
-  sed -n '/^Write-Set:/,/^\(nicht versioniert\|Akzeptanzkriterien\|Vorgegebene Tests\)/p' "$WT/.fabrik/tickets/$ID.md" | sed '1d;$d' > "$WT/.fabrik/writeset" || true
-fi
-echo "WORKTREE $WT · Zweig $ZWEIG · Basis $(git -C "$WT" rev-parse --short HEAD) · Write-Set $( [ -f "$WT/.fabrik/writeset" ] && wc -l < "$WT/.fabrik/writeset" || echo 0 ) Zeilen"
+for art in links copies; do
+  liste="$HAUPT/.fabrik/worktree-$art"; [ -f "$liste" ] || continue
+  while IFS= read -r z || [ -n "$z" ]; do case "$z" in ''|\#*) ;; *) uebernehme "$art" "$z";; esac; done < "$liste"
+done
+
+# Platznummer: kleinste freie Zahl, für eigene Ports, Datenbanken und Temp-Ordner je Worktree.
+belegt=" $(git worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r w; do cat "$w/.fabrik/platz" 2>/dev/null || true; done | tr '\n' ' ')"
+n=1; while case "$belegt" in *" $n "*) true;; *) false;; esac; do n=$((n+1)); done
+echo "$n" > "$WT/.fabrik/platz"
+
+lade_ticket "$ID"; melde WORKTREE "$ID"
