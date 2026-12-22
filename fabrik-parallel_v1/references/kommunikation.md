@@ -15,7 +15,7 @@ nie fehlen darf.
 | Prüfer → Lead | Verdikt, Befunde ab «mittel», selbst gesetzte Regeln | `.fabrik/abnahme/<ID>.md` |
 | Lead → laufender Worker | «Nachtrag <n> im Ticket lesen» | Nachtrag im Ticket |
 | Bahnführer → Lead | eine Rückmeldung je Meilenstein, sofort bei Entscheidbedarf | Berichte und Verdikte je Ticket |
-| Lead → Mensch | Fragerunde; gelandet / läuft / ohne dich entschieden | `docs/fabrik-entscheide.md` |
+| Lead → Mensch | Fragen; gelandet / läuft / ohne dich entschieden | `docs/fabrik-entscheide.md` |
 
 Worker schreiben sich nie untereinander. Eine Nachricht, auf die niemand handeln muss,
 wird nicht geschickt.

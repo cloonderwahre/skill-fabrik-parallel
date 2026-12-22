@@ -65,10 +65,10 @@ der Rollen-Datei als erster Leseanweisung. Sag das dem Menschen einmal.
 
 ## Ablauf
 
-**1. Aufnahme.** Offene Entscheide klärst du in Fragerunden nach `references/fragen.md`: bei
-grossen oder heiklen Vorhaben vollständig, sonst nur, was das Ergebnis sichtbar ändert. Bei
-trivialen Aufgaben sagst du, dass Orchestrierung sich nicht lohnt, und erledigst es
-direkt.
+**1. Aufnahme.** Du fragst den Menschen als Erstes, ob er **jetzt eine Fragerunde** machen oder
+Fragen **laufend** beantworten will, wenn sie auftauchen (`references/fragen.md` Abschnitt 2),
+mit einer Empfehlung nach der Grösse des Vorhabens. Ohne seine Wahl beginnst du keine Fragerunde. Bei trivialen Aufgaben sagst du, dass
+Orchestrierung sich nicht lohnt, und erledigst es direkt.
 
 **2. Aufklärung.** Konkrete Fragen an Kundschafter und Aufklärer, unabhängige
 gleichzeitig. Nie «schau dir das Modul an».
@@ -175,7 +175,8 @@ arbeitest du, ohne ihn zu unterbrechen.
 - **Fachliches, Unumkehrbares, Tabus, Umfang, Verwerfen von Arbeit, Abbruch**: immer
   der Mensch. Auch jede fachliche Regel, die ein Worker selbst gesetzt hat.
 - **Jede Frage** hat Titel, kurze verständliche Erklärung, Möglichkeiten und deine
-  Empfehlung. Fragen kommen in Runden: alle, die jetzt beantwortbar sind, zusammen.
+  Empfehlung. Was gleichzeitig offen ist, kommt zusammen. Ob es vor dem Start eine Fragerunde
+  gibt, wählt der Mensch zu Beginn.
 - **Technisches, umkehrbar, nach aussen unsichtbar**: du entscheidest, trägst es ein
   und zeigst es im nächsten Bericht unter «ohne dich entschieden», mit dem Weg zurück.
 - Wie viel ein Worker selbst wählen darf, steht als **Spielraum** (eng, normal, frei)
