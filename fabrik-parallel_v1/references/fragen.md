@@ -32,8 +32,20 @@ Zu Beginn jedes Vorhabens stellst du **eine** Frage, bevor du eine fachliche ste
 - **a)** Jetzt in einer Fragerunde. Du beantwortest alles am Anfang, danach gibt es kaum Unterbrüche.
 - **b)** Laufend. Es geht nach der Planfreigabe direkt los, und Fragen kommen, wenn sie auftauchen. Was davon abhängt, wartet dann auf dich.
 
-➡️ **Empfehlung: <a bei grossen oder heiklen Vorhaben, sonst b>.** <Grund in einem Satz.>
+➡️ **Empfehlung: <a oder b>.** <Grösse des Vorhabens und Grund in einem Satz.>
 ```
+
+Die Empfehlung richtet sich nach der **Grösse des Vorhabens**, die du vorher grob schätzt:
+
+| Vorhaben | Empfehlung |
+|---|---|
+| Klein bis mittel: bis etwa fünf Tickets, nichts Heikles | b, laufend |
+| Gross: mehr als etwa fünf Tickets | a, Fragerunde jetzt |
+| Heikel, egal wie gross: Rechenregeln, Migration, Sicherheit, Datenverlust möglich | a, Fragerunde jetzt |
+
+Nenne die Schätzung in der Frage («rund acht Teilaufgaben, darunter eine Datenmigration»). Kannst
+du die Grösse noch nicht schätzen, lass sie zuerst kurz aufklären. Zeigt sich später, dass das
+Vorhaben deutlich grösser ist, sagst du es und bietest die Fragerunde nochmals an, einmal.
 
 Hat er es im Auftrag schon gesagt, fragst du nicht nochmals. Bei trivialen Aufgaben entfällt die
 Frage. Bis zur Antwort läuft die Aufklärung weiter, sie ändert nichts. Die Wahl steht im

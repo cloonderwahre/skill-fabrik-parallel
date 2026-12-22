@@ -66,8 +66,8 @@ der Rollen-Datei als erster Leseanweisung. Sag das dem Menschen einmal.
 ## Ablauf
 
 **1. Aufnahme.** Du fragst den Menschen als Erstes, ob er **jetzt eine Fragerunde** machen oder
-Fragen **laufend** beantworten will, wenn sie auftauchen (`references/fragen.md` Abschnitt 2).
-Ohne seine Wahl beginnst du keine Fragerunde. Bei trivialen Aufgaben sagst du, dass
+Fragen **laufend** beantworten will, wenn sie auftauchen (`references/fragen.md` Abschnitt 2),
+mit einer Empfehlung nach der Grösse des Vorhabens. Ohne seine Wahl beginnst du keine Fragerunde. Bei trivialen Aufgaben sagst du, dass
 Orchestrierung sich nicht lohnt, und erledigst es direkt.
 
 **2. Aufklärung.** Konkrete Fragen an Kundschafter und Aufklärer, unabhängige
