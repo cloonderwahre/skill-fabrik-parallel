@@ -9,12 +9,13 @@ nie fehlen darf.
 | Von → an | Nachricht | Datei |
 |---|---|---|
 | Lead → Worker | Ticketpfad, Worktree, Berichtspfad | Ticket |
-| Worker → Lead | Rückmeldung (unten), höchstens 12 Zeilen | `.fabrik/berichte/<ID>.md` |
-| Lead → Prüfer | Ticketpfad, Worktree, Basis, Verdiktpfad, Blick | Ticket |
+| Worker → Lead | Rückmeldung (unten), höchstens 13 Zeilen | `.fabrik/berichte/<ID>.md` |
+| Lead → Prüfer | Ticketpfad, Worktree, Basis, Pfad der Prüffälle, Verdiktpfad, Blick | Ticket |
+| Lead → Prüfer vor dem Bau | «Prüffälle schreiben», Ticketpfad, Zielpfad | `.fabrik/prueffaelle/<ID>.md` im Hauptbaum |
 | Prüfer → Lead | Verdikt, Befunde ab «mittel», selbst gesetzte Regeln | `.fabrik/abnahme/<ID>.md` |
 | Lead → laufender Worker | «Nachtrag <n> im Ticket lesen» | Nachtrag im Ticket |
 | Bahnführer → Lead | eine Rückmeldung je Meilenstein, sofort bei Entscheidbedarf | Berichte und Verdikte je Ticket |
-| Lead → Mensch | gelandet / läuft / liegt bei dir | `docs/fabrik-entscheide.md` |
+| Lead → Mensch | Fragerunde; gelandet / läuft / ohne dich entschieden | `docs/fabrik-entscheide.md` |
 
 Worker schreiben sich nie untereinander. Eine Nachricht, auf die niemand handeln muss,
 wird nicht geschickt.
@@ -26,14 +27,15 @@ STATUS: DONE | DONE_TEILWEISE | NEEDS_CONTEXT | BLOCKED
 ERGEBNIS: ein bis zwei Sätze, was jetzt gilt
 GATE: <die eine Zeile von gate.sh>
 ABWEICHUNGEN VOM TICKET: … | keine
-SELBST GESETZT: <Regel, fachlich|technisch, pfad:zeile> … | keine
+ANNAHME: gehalten | gescheitert, mit Beleg | keine genannt
+SELBST GESETZT: <Regel, fachlich|technisch, pfad:zeile, Weg zurück> … | keine
 RISIKEN / NICHT GEPRÜFT: … | keine
 BETRIFFT ANDERE: <Schnittstelle, Datei, Annahme> … | nein
 BERICHT: <pfad>
 ```
 
 **Die Pflichtzeilen werden nie weggelassen und nie nur in den Bericht verschoben.**
-«keine» ist eine Aussage, für die der Worker einsteht. Reichen 12 Zeilen nicht, sind
+«keine» ist eine Aussage, für die der Worker einsteht. Reichen 13 Zeilen nicht, sind
 mehr erlaubt; gekürzt wird zuerst ERGEBNIS. Fehlt eine Zeile, fragst du genau diese
 Zeile nach.
 

@@ -68,3 +68,21 @@ Vorgabe dieser Recherche überholt. Gelesen, aber keine Änderung stützt sich d
 Die Zahlen der Grössentabelle, die Schwelle 1.5 der Nutzen-Rechnung, die Grenze von drei
 Tickets für den Bahnführer und die Zuordnung der Effort-Stufen sind begründete Startwerte,
 keine Messwerte. Sie gehören je Projekt überprüft (`docs/fabrik.md`, «Messwerte»).
+
+## Zweite Runde vom 22.12.2026
+
+Von Flurin ausgewählt: Vorschläge 1 bis 6 und 9 bis 12. Die Zahlen stammen aus fremden
+Messungen; am Fabrik-Skill selbst ist noch nichts gemessen.
+
+| Änderung | Grundlage |
+|---|---|
+| Bauen `medium`, Heikles und Prüfen `high`, Suchen mit Haiku `medium` | [Opus 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6), [Effort](https://platform.claude.com/docs/en/build-with-claude/effort); [ravenseat](https://github.com/cloonderwahre/ravenseat/tree/main/plugin/agents) teilt gleich auf |
+| Prüfer meldet alles, gefiltert wird danach je Nummer | [Prompting Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5), [arXiv 2610.13668](https://arxiv.org/html/2610.13668), [multi](https://github.com/cloonderwahre/multi/blob/main/evals/RESULTS.md): Prüfer fanden 5 von 8 Fehlern, der Bericht nannte 3. Abweichend von multi verwirft ein Zweifel den Befund nicht |
+| Prüffälle vor dem Bau, für den Umsetzer unsichtbar; «wird es benutzt?» | [arXiv 2605.21384](https://arxiv.org/html/2605.21384v1) |
+| Sperre und Messung als Hooks der Rollen | [Hooks](https://code.claude.com/docs/en/hooks), [Subagents](https://code.claude.com/docs/en/sub-agents) |
+| Entscheide mit Folgen und Abhängigkeiten | [Praxisbericht](https://wpnews.pro/news/i-let-my-coding-agents-decide-without-me-and-judged-them-afterwards) |
+| «Liest:», riskanteste Annahme, stille Entscheide, Prüfung aus Fehler | ravenseat: [add-to-queue](https://github.com/cloonderwahre/ravenseat/blob/main/plugin/skills/add-to-queue/SKILL.md), [plan-quality](https://github.com/cloonderwahre/ravenseat/blob/main/plugin/docs/queue/plan-quality.md), [gate-from-incident](https://github.com/cloonderwahre/ravenseat/blob/main/plugin/skills/parallel-wave/references/gate-from-incident.md). Hier nur nach Bestätigung durch den Menschen |
+| Fragerunden, Titel, Möglichkeiten, Empfehlung; Glossar | [grill-with-docs](https://github.com/mattpocock/skills/blob/main/skills/engineering/grill-with-docs/SKILL.md) mit [grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md) und [domain-modeling](https://github.com/mattpocock/skills/blob/main/skills/engineering/domain-modeling/SKILL.md). Abweichung: Unabhängige Arbeit läuft weiter, und die volle Befragung gibt es nur bei grossen oder heiklen Vorhaben |
+
+Nicht übernommen: Sonnet für kleine Tickets (7), Sammelzweig je Runde (8), Prüfer eines
+anderen Anbieters (13).

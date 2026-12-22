@@ -1,9 +1,10 @@
 #!/bin/bash
-# Fabrik parallel: mechanische Prüfung nach einem Worker-Lauf, eine Zeile je Worktree.
+# Fabrik parallel: mechanische Prüfung nach einem Worker-Lauf, eine Zeile je Worktree, darunter SIGNAL-Zeilen.
 #   wt-pruefen.sh          alle Worktrees der Fabrik
 #   wt-pruefen.sh <ID>     einer
 #   wt-pruefen.sh --stand  nur den Werkstand des aktuellen Ordners ausgeben (für den Prüfer)
 # Prüft: Hauptbaum unberührt, nur Write-Set geändert, Worker hat nicht committet, Gate passt zum Stand.
+# SIGNAL-Zeilen (signale.sh) nennen Entscheide, die in der Änderung stecken; sie ändern das Ende nicht.
 # Ende 0 = nichts zu beanstanden, 4 = mindestens ein Punkt.
 set -euo pipefail
 . "$(cd "$(dirname "$0")" && pwd -P)/lib.sh"
@@ -30,6 +31,7 @@ LISTE
   case "$gate" in *GRUEN) ;; *) mangel="$mangel Gate:$(echo "$gate" | tr ' ' '-')";; esac
   [ -z "$mangel" ] || rc=4
   echo "$(basename "$wt") · Ticket $(cat "$wt/.fabrik/ticket") · $zahl Dateien · Gate $gate · $( [ -z "$mangel" ] && echo OK || echo "BEANSTANDET:$mangel")"
+  "$(dirname "$0")/signale.sh" "$(basename "$wt")"
 done <<LISTE
 $(git worktree list --porcelain | sed -n 's/^worktree //p' | sed 1d)
 LISTE

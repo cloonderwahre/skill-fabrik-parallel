@@ -24,16 +24,17 @@ werkstand() (
   git write-tree
 )
 
-# Write-Set aus einem Ticket: Zeilen nach «Write-Set:» bis zur nächsten Überschrift
+# Pfadliste aus einem Ticket: Zeilen nach «Write-Set:» oder «Liest:» bis zur nächsten Überschrift
 # («Wort …:» am Zeilenanfang), ohne Aufzählungszeichen, Backticks und « (Bemerkung)».
-writeset_aus() {
-  awk '
-    /^Write-Set:/ { an=1; sub(/^Write-Set:[ \t]*/, ""); if ($0 == "") next; print; next }
+pfade_aus() { # <überschrift> <ticket>
+  awk -v kopf="$1:" '
+    index($0, kopf) == 1 { an=1; $0=substr($0, length(kopf)+1); sub(/^[ \t]*/, ""); if ($0 == "") next; print; next }
     an && (/^nicht versioniert/ || /^[^ \t\/`-][^\/]*:/) { exit }
-    an { print }' "$1" |
+    an { print }' "$2" |
   sed -e 's/^[[:space:]]*//' -e 's/^[-*][[:space:]]\{1,\}//' -e 's/[[:space:]]\{1,\}(.*)[[:space:]]*$//' \
-      -e 's/`//g' -e 's/[[:space:]]*$//' -e '/^$/d'
+      -e 's/`//g' -e 's/[[:space:]]*$//' -e '/^$/d' -e '/^keine\.\{0,1\}$/d'
 }
+writeset_aus() { pfade_aus Write-Set "$1"; }
 
 # Deckt ein Write-Set-Eintrag einen Pfad ab? Genauer Pfad, «ordner/» oder Muster mit *.
 deckt() { # <eintrag> <pfad>
