@@ -22,27 +22,44 @@ ihn später ohne Datenverlust und ohne Umbau anderer Tickets ändern kann.
 Kundschafter oder Aufklärer feststellen. Fragen, die ein Agent hat, gehen immer über dich
 und kommen in derselben Form beim Menschen an.
 
-## 2 Fragerunden
+## 2 Fragerunde jetzt oder laufend: der Mensch wählt
 
-Denk dir die Entscheide als Baum: Manche werden erst sinnvoll, wenn andere beantwortet sind.
+Zu Beginn jedes Vorhabens stellst du **eine** Frage, bevor du eine fachliche stellst:
+
+```
+❓ **Willst du offene Fragen jetzt klären oder laufend?**
+<Ein Satz: wie viele offene Entscheide du schon siehst und worum es geht, soweit bekannt.>
+- **a)** Jetzt in einer Fragerunde. Du beantwortest alles am Anfang, danach gibt es kaum Unterbrüche.
+- **b)** Laufend. Es geht nach der Planfreigabe direkt los, und Fragen kommen, wenn sie auftauchen. Was davon abhängt, wartet dann auf dich.
+
+➡️ **Empfehlung: <a bei grossen oder heiklen Vorhaben, sonst b>.** <Grund in einem Satz.>
+```
+
+Hat er es im Auftrag schon gesagt, fragst du nicht nochmals. Bei trivialen Aufgaben entfällt die
+Frage. Bis zur Antwort läuft die Aufklärung weiter, sie ändert nichts. Die Wahl steht im
+Entscheid-Log, gilt für dieses Vorhaben und lässt sich jederzeit wechseln.
+
+**a) Fragerunde jetzt.** Denk dir die Entscheide als Baum: Manche werden erst sinnvoll, wenn andere
+beantwortet sind.
 
 1. Sammle alle offenen Entscheide und wovon sie abhängen.
 2. **Eine Runde enthält alle Fragen, deren Voraussetzungen geklärt sind**, und nur diese.
    Hängt eine Frage von einer anderen in derselben Runde ab, gehört sie in die nächste.
-3. Reihenfolge: zuerst kaum Umkehrbares, dann was am meisten Arbeit freigibt.
-4. Nach der Antwort: Log nachführen, Baum neu ansehen, nächste Runde.
+3. Nach der Antwort: Log nachführen, Baum neu ansehen, nächste Runde, bis kein Entscheid offen
+   und nichts stillschweigend angenommen ist.
+4. Fass das gemeinsame Verständnis zusammen; der Mensch bestätigt es mit der Planfreigabe.
 
-**Wie gründlich vor dem Start:**
+**b) Laufend.** Du stellst vor dem Start keine Fragerunde.
 
-- **Gross oder heikel** (mehr als etwa fünf Tickets, oder ein Ticket mit RISIKO heikel):
-  vollständig. Runde um Runde, bis kein Entscheid offen und nichts stillschweigend
-  angenommen ist. Danach fasst du das gemeinsame Verständnis zusammen; der Mensch bestätigt
-  es mit der Planfreigabe.
-- **Sonst**: nur Fragen, deren Antwort das Ergebnis sichtbar ändert. Den Rest entscheidest du
-  nach Abschnitt 1 und zeigst es.
+- Bekannte offene Entscheide stehen im Plan als «wird gefragt, wenn es so weit ist», mit dem
+  Ticket, das darauf wartet. Sie werden nicht verschwiegen und nicht stillschweigend entschieden.
+- Du fragst, sobald ein Ticket ohne die Antwort nicht beginnen oder weitergehen kann. Frag so
+  früh, dass möglichst keine Bahn stillsteht.
+- Wer entscheidet (Abschnitt 1) und dass Abhängiges wartet (Abschnitt 4), gilt unverändert.
 
-Während des Baus kommen neue Fragen gesammelt als Runde, nicht einzeln. Blockiert eine alles,
-geht sie sofort hinaus. Nichts fragen, was schon entschieden ist: zuerst im Log suchen lassen.
+**In beiden Fällen:** Was zur gleichen Zeit offen ist, kommt zusammen, nicht einzeln. Reihenfolge:
+zuerst kaum Umkehrbares, dann was am meisten Arbeit freigibt. Blockiert eine Frage alles, geht sie
+sofort hinaus. Nichts fragen, was schon entschieden ist: zuerst im Log suchen lassen.
 
 ## 3 Form einer Frage
 
@@ -69,7 +86,7 @@ Wartet darauf: <Arbeit in Worten>. Alles andere läuft weiter.
   ausser für neue dauerhafte Prüfungen (Abschnitt 7).
 - **Kaum umkehrbar?** Dann steht das in der Erklärung.
 
-Über der Runde steht ein Satz: wie viele Fragen und wie man antwortet («1 a, 2 b», oder «ja»
+Über mehreren Fragen steht ein Satz: wie viele Fragen und wie man antwortet («1 a, 2 b», oder «ja»
 für alle Empfehlungen).
 
 ## 4 Vor dem Bau, nicht danach – und nichts auf Vorrat
@@ -108,7 +125,7 @@ E07 · überholt durch E11
 - **Folgen** und **hängt ab von** stehen bei jedem Entscheid, notfalls «keine».
 - **Fällt oder ändert sich ein Entscheid**, gehst du alle durch, die direkt oder indirekt
   davon abhängen, und setzt sie auf «neu prüfen» (samt Tickets, auch gemergten). Betroffene
-  Bahnen halten an. Dann Abgleich über alle Worktrees und eine Fragerunde zu dem, was neu
+  Bahnen halten an. Dann Abgleich über alle Worktrees und Fragen zu dem, was neu
   offen ist.
 - Auf einem Eintrag unter «Ohne dich entschieden» baut nur auf, was sich ebenso leicht ändern
   lässt. Wollte ein fachlicher oder kaum umkehrbarer Entscheid darauf aufbauen, legst du ihn
@@ -163,10 +180,10 @@ BEGRIFFE. Nur du schreibst ins Glossar; Worker melden Unklarheiten.
 
 ## 9 Rückmeldung an den Menschen
 
-Höchstens rund 15 Zeilen, eine Fragerunde nicht mitgezählt:
+Höchstens rund 15 Zeilen, Fragen nicht mitgezählt:
 
 ```
-LIEGT BEI DIR: Fragerunde, Meilensteine zum Ansehen – oder «nichts»
+LIEGT BEI DIR: offene Fragen, Meilensteine zum Ansehen – oder «nichts»
 GELANDET: was seit der letzten Meldung in main ist, und wie es geprüft wurde
 OHNE DICH ENTSCHIEDEN: je eine Zeile mit dem Weg zurück – oder «nichts»
 LÄUFT: Bahnen in je einer Zeile, und was wartet
