@@ -1,176 +1,126 @@
-# Worktrees: Berührungsanalyse, Kommandos, Fallen
+# Worktrees: Projektwerte, Kommandos, Abgleich, Fallen
 
-## Inhalt
-1. Projektwerte (was in `docs/fabrik.md` stehen muss)
-2. Berührungsanalyse im Detail
-3. Kommandos: anlegen, abnehmen, zusammenführen, aufräumen
-4. Abgleich als Arbeitsblatt
-5. Typische Fallen
+Schnitt und Berührungsanalyse stehen in `schnitt.md`.
 
 ## 1 Projektwerte
 
-Der Skill ist projektneutral. Was je Projekt anders ist, steht in `docs/fabrik.md`:
+Der Skill ist projektneutral. Was je Projekt anders ist, steht in `docs/fabrik.md`,
+unter etwa 80 Zeilen, weil jeder Worker die Datei liest:
 
-- **Gate**: Kommando für das schnelle und das volle Gate, wo die Ergebniszeile landet
-  (z. B. `.fabrik/gate-status`), wie lange es dauert, wie viele gleichzeitig laufen
-  dürfen.
-- **Worktree-Ort**: z. B. `~/<projekt>-wt/<ID>`.
+- **Gate**: Kommando für das schnelle und das volle Gate, Dauer. Volle Gates laufen
+  einzeln; `gate.sh` stellt sie in eine Warteschlange.
+- **Einrichten**: Kommando, das in einem frischen Worktree die Abhängigkeiten bereitstellt.
+- **Worktree-Ort**, falls nicht `../<projekt>-wt/<ID>`.
 - **Verknüpfen** (`.fabrik/worktree-links`, ein Pfad je Zeile): nicht versionierte
-  Ordner, die der Code nur liest oder die gross sind (Abhängigkeiten, Quelldaten,
-  Arbeitsordner).
+  Ordner, die der Code nur **liest** (Quelldaten, Arbeitsordner).
 - **Kopieren** (`.fabrik/worktree-copies`): nicht versionierte Ordner, in die Läufe
-  schreiben (erzeugte Ausgaben). Jeder Worktree bekommt seine eigene Kopie.
-- **Gemeinsame Zustände**: Dateien, die alle Worktrees über einen festen Pfad lesen
-  (Stammdaten, Datenbank). Wer sie ändert, arbeitet im Hauptbaum und allein.
-- **Nach einem Merge neu erzeugen**: Kommandos für alles, was aus dem Code gebaut wird
-  und in main aktuell sein muss.
+  **schreiben** (erzeugte Ausgaben, kleine Konfiguration wie `.env`).
+- **Laufzeit je Worktree**: Ports, Datenbankname, Temp-Ordner aus der Platznummer in
+  `.fabrik/platz` ableiten (z. B. Port 3000 + Platz × 10).
+- **Gemeinsame Zustände**: was alle Worktrees über einen festen Pfad lesen. Wer es
+  ändert, arbeitet im Hauptbaum und allein.
+- **Nach einem Merge neu erzeugen**: Kommandos.
 - **Tabu-Domänen** und wer sie freigibt.
 - **Secrets-Scan** vor dem Commit.
 - **Kontextgrenze** und wie sie gemessen wird.
 - **Scratch-Ort** für Worker und Prüfer.
+- **Messwerte**: Ticketgrössen und Bahnenzahl, die sich hier bewährt haben.
 
-Fehlt etwas davon, gilt die sichere Annahme: ein volles Gate gleichzeitig, erzeugte
-Ausgaben kopieren statt verknüpfen, Scratch in einem nicht versionierten Projektordner.
+Fehlt etwas davon, gilt die sichere Annahme: erzeugte Ausgaben kopieren statt
+verknüpfen, Scratch in einem nicht versionierten Projektordner.
 
-## 2 Berührungsanalyse im Detail
+## 2 Kommandos
 
-Für jedes Ticket hältst du fünf Angaben fest. Zwei Tickets dürfen gleichzeitig laufen,
-wenn sie sich in keiner der fünf überschneiden.
+`S` ist der `scripts`-Ordner dieses Skills. Im Worktree liegt er als `.fabrik/bin`.
 
-| Ebene | Frage | Wie feststellen |
-|---|---|---|
-| Quelltext | Welche Dateien und Funktionen ändert es? | Write-Set; Kundschafter für Aufrufer |
-| Abgeleitete Erwartungen | Ändert es ein Ergebnis oder einen Text der Ausgabe, den Tests festhalten (Aufzeichnungen, Fingerabdrücke, feste Zahlen)? | Aufklärer: «Welche Tests tragen feste Werte, die von X abhängen?» |
-| Gemeinsame Zustände | Ändert es etwas ausserhalb der Versionierung, das andere lesen? | Projektwerte |
-| Fortlaufende Listen | Fügt es an Logs oder nummerierten Reihen an? | im Ticket Nummern reservieren |
-| Fachliche Abhängigkeit | Braucht es ein Ergebnis oder einen Entscheid aus einem anderen Ticket? | Plan |
-
-Faustregeln aus der Praxis:
-
-- **Zwei Tickets, die Preise, Ergebnisse oder Ausgabetexte desselben Kerns ändern,
-  sind seriell** – selbst wenn sie verschiedene Funktionen anfassen. Beide führen
-  dieselben Aufzeichnungen nach; einzeilige JSON-Aufzeichnungen ergeben Konflikte, die
-  nur ein Worker lösen kann.
-- **Ein Ticket, das ein neues, optionales Feld einführt und ohne dieses Feld alles
-  bitgleich lässt, verträgt sich** mit fast allem. Lass den Worker die Bitgleichheit
-  belegen.
-- **Kern und Oberfläche vertragen sich**, solange die Oberfläche nur liest. Aber: Hat
-  die Oberfläche Tests mit festen Totalen, kann ein Kern-Ticket sie kippen. Dann vor
-  der Abnahme der Oberfläche main in ihren Zweig mergen und ihre Tests laufen lassen.
-- **Reine Doku, Recherchen, Entwürfe ausserhalb des Repos** laufen immer nebenher.
-- **Ein Ticket, das einen gemeinsamen Zustand ändert**, startet, wenn kein Worktree
-  offen ist. Plane dieses Fenster bewusst: lass die laufenden Bahnen auslaufen, starte
-  nichts Neues, dann das eine Ticket allein.
-
-Trag das Ergebnis als Bahnen-Tabelle in den Plan ein:
-
-```
-Bahn A (Kern, seriell):      T1 → T4 → T5
-Bahn B (Oberfläche, seriell): T2 → T6
-Bahn C (Doku):                T3
-Allein im Hauptbaum:          T7 (Stammdaten) – wenn A und B leer sind
-Wartet auf Entscheid:         T8 (Frage 2)
-```
-
-## 3 Kommandos
-
-Anlegen (oder `scripts/wt-neu.sh <ID>` aus dem Hauptbaum):
+**Anlegen** (Ticket liegt in `.fabrik/tickets/<ID>.md` im Hauptbaum):
 
 ```bash
-git -C <haupt> status --porcelain --untracked-files=all   # muss leer sein
-git -C <haupt> worktree add -b <zweig> <wt-ort>/<ID> main
-# je Zeile in .fabrik/worktree-links:  ln -s <haupt>/<pfad> <wt>/<pfad>
-# je Zeile in .fabrik/worktree-copies: cp -r <haupt>/<pfad> <wt>/<pfad>
-# Ticket nach <wt>/.fabrik/tickets/<ID>.md, Write-Set nach <wt>/.fabrik/writeset
+$S/beruehrung.sh .fabrik/tickets/T1.md .fabrik/tickets/T2.md …
+$S/wt-neu.sh T1                 # Worktree, Zweig t1, Verknüpfungen, Kopien, Ticket, Write-Set
+$S/wt-neu.sh --weiter T1 T4     # nächstes Ticket derselben Bahn im selben Worktree
 ```
 
-Nach dem Lauf des Workers, im Worktree:
+**Nach dem Lauf des Workers**:
 
 ```bash
-git status --porcelain --untracked-files=all   # gegen das Write-Set halten
-git rev-parse --short HEAD                     # = Basis?
-cat .fabrik/gate-status
+$S/wt-pruefen.sh T1             # ohne ID: alle offenen Worktrees, je eine Zeile
 ```
 
-Nach der Abnahme:
+`BEANSTANDET: ausserhalb:<pfad>` heisst: zurück an den Worker oder Write-Set per Nachtrag
+erweitern, nachdem du die Berührung geprüft hast. Nie stillschweigend durchwinken.
+
+**Nach der Abnahme**, im Worktree:
 
 ```bash
-git add -A <projektpfade> .fabrik/tickets/<ID>.md
+git add -A && git add -f .fabrik/tickets/<ID>.md    # -f, falls das Projekt .fabrik/ ignoriert
 git diff --cached | grep -nEi '<muster des secrets-scans>'   # muss leer sein
-git commit -m "<ID>: <was>"
+git commit -q -m "<ID>: <was>"
 ```
 
-Zusammenführen, im Hauptbaum:
+**Zusammenführen**, eine Bahn nach der anderen:
 
 ```bash
-git status --porcelain            # leer
-git merge --no-ff <zweig> -m "Merge <ID> (<was>)"
-# bei Konflikt: git diff --name-only --diff-filter=U
-#   Listen/Logs  → beide Einträge behalten, Marken entfernen, git add
-#   alles andere → Ticket <ID>-merge an einen Worker, danach Abnahme des Stands
-<volles gate>                     # nur wenn kein anderes läuft
-<ausgaben neu erzeugen>
-git worktree remove --force <wt-ort>/<ID> && git branch -d <zweig>
+cd <wt>
+git merge --no-edit main        # nur wenn main sich bewegt hat
+#   Listen/Logs  → beide Einträge behalten, Marken entfernen, git add, git commit
+#   alles andere → Ticket <ID>-merge an den Spezialisten, danach neue Abnahme
+.fabrik/bin/gate.sh voll -- <volles gate>
+.fabrik/bin/wt-mergen.sh <ID> "Merge <ID>: <was>"    # sagt in einer Zeile, was fehlt
+cd <haupt> && <ausgaben neu erzeugen>
+git worktree remove <wt> && git branch -d <zweig>
 ```
 
-main in einen Zweig holen, bevor abgenommen wird (wenn main Relevantes bekommen hat):
+Hat die Bahn noch Tickets, bleibt der Worktree stehen: `wt-mergen.sh` zieht den Zweig auf
+main nach, weiter geht es mit `wt-neu.sh --weiter`. Aufgeräumt wird nach dem letzten.
 
-```bash
-git -C <wt> add -A … && git -C <wt> commit -m "<ID>: Werk"   # Werk sichern
-git -C <wt> merge --no-ff main
-# Konflikt im Code → derselbe oder ein frischer Worker löst ihn (kein git für ihn)
-# danach: betroffene Tests im Worktree, dann Prüfer auf dem zusammengeführten Stand
+Weigert sich `git worktree remove`, liegt dort noch etwas Unversioniertes. Zuerst
+ansehen, erst dann `--force`. Verdikte und Berichte, die bleiben sollen, vorher an den
+Scratch-Ort kopieren: Sie liegen in `.fabrik/` und gehen mit dem Worktree.
+
+**Warum so**: Der Zweig enthält main bereits, wenn das Gate läuft. Der Merge erzeugt
+deshalb genau den geprüften Inhalt, und main ist zu keinem Zeitpunkt rot. Zieht main
+zwischendurch weiter, verlangt `wt-mergen.sh` einen neuen Durchgang.
+
+**Werkstand**: Gate und Verdikt gelten für einen Inhalt, nicht für einen Zeitpunkt.
+Die Skripte vergleichen eine Prüfsumme über alle Dateien ausser `.fabrik/`. Ein Commit
+ändert sie nicht, jede Codeänderung schon.
+
+`wt-mergen.sh` erkennt nicht, ob beim Hineinmergen von main ein Konflikt von Hand
+gelöst wurde. Dass dann eine neue Abnahme nötig ist (Regel 10), musst du selbst einhalten.
+
+## 3 Abgleich als Arbeitsblatt
+
 ```
-
-Warten auf ein freies Gate, ohne zu blockieren: als Hintergrundkommando eine Schleife,
-die prüft, ob noch ein Testlauf läuft, und danach Gate und Neubau startet. In der
-Zwischenzeit arbeitest du an anderen Bahnen – aber du merged nichts Weiteres in den
-Baum, den das Gate gerade prüft.
-
-## 4 Abgleich als Arbeitsblatt
-
-Bei jedem Anlass (Antwort des Menschen, Merge, übergreifender Befund, jedes dritte
-Ticket) gehst du die offenen Worktrees durch:
-
-```
-Anlass: <Entscheid / Merge von X / Befund>
+Anlass: <Entscheid / Merge von X / «betrifft andere»>
 Worktree <ID-1>: betrifft?  nein | Nachtrag | main holen | Folgeticket | Bahn ändern
 Worktree <ID-2>: …
 Wartende Tickets: wird eines frei? wird eines hinfällig?
-Neue Tickets: …
 ```
 
-Ein Nachtrag im Ticket sieht so aus:
+Ergebnis in `.fabrik/state.json`. Wer «nein» hat, bekommt keine Nachricht.
 
-```
-NACHTRAG <Datum> – <Anlass>
- Frage: … (Möglichkeiten a / b / c)   Antwort (wörtlich): «…»
- Vorgabe N: … (ersetzt/ergänzt Vorgabe M)
- Sonst nichts umbauen. Danach <Tests>, Gate. Bericht ≤ 10 Zeilen.
-```
+## 4 Typische Fallen
 
-Der Prüfer bekommt den Ticket-Text immer samt Nachträgen.
-
-## 5 Typische Fallen
-
-- **Der Bau in main ist alt.** Worker bauen in ihren Kopien; main wird nur neu gebaut,
-  wenn du es tust. Der Mensch öffnet die Datei in main.
+- **Arbeitsordner springt zurück.** Ein Subagent startet im Ordner der Hauptsitzung, und
+  `cd` gilt nur für das eine Kommando. Darum absolute Pfade bei Dateien und
+  `cd <worktree> && …` in jedem Kommando. `wt-pruefen.sh` meldet einen veränderten
+  Hauptbaum.
+- **`isolation: worktree` von Claude Code** nicht zusätzlich einschalten. Es legt je
+  Agent einen eigenen Baum an, standardmässig vom Stand auf dem Server statt von deinem
+  lokalen main; Umsetzer und Prüfer sähen dann verschiedene Bäume.
+- **Agent Teams** sind für diesen Ablauf nicht nötig. Sind sie eingeschaltet, startet
+  Claude Code benannte Agenten als Teammitglieder, die einander schreiben können.
 - **Automatisch zusammengeführt heisst nicht richtig.** Eine neue Prüfung aus Ticket A
   und neue Zeilen aus Ticket B können sich widersprechen, ohne dass git etwas meldet.
-  Lass nach jeder Zusammenführung zweier Tickets derselben Ebene die Tests beider
-  laufen.
-- **Der Prüfer vergleicht gegen den falschen Stand.** Sag ihm den Basis-Commit; main
+- **Verknüpfte Abhängigkeiten** (`node_modules`, `.venv`): Ändert ein Ticket sie, ändert
+  es sie für alle. Solche Tickets installieren selbst und laufen allein.
+- **Verknüpfte Arbeitsordner**: Skripte dort laden Code über einen relativen Pfad aus dem
+  Hauptbaum. Worktree mit absolutem Pfad laden.
+- **Der Prüfer vergleicht gegen den falschen Stand.** Basis steht in `.fabrik/basis`; main
   ist inzwischen weiter.
-- **Zwei Gates gleichzeitig** verfälschen Laufzeittests und füllen den Speicher. Worker
-  und Prüfer prüfen vor dem Start, ob eines läuft, und warten.
-- **Scratch im Worktree** verschwindet mit dem Worktree. Was bleiben soll
-  (Wirkungsnachweise, Verdikte), gehört in den gemeinsamen Arbeitsordner.
-- **Verknüpfte Arbeitsordner**: Skripte dort laden den Code über einen relativen Pfad
-  aus dem Hauptbaum statt aus dem Worktree. Sag den Workern, den Worktree mit absolutem
-  Pfad zu laden.
-- **Halbfertig liegen gelassene gemeinsame Zustände.** Ein Ticket, das eine nicht
-  versionierte Datei ändert und die Folgearbeit nicht schafft, stellt die Sicherung
-  zurück und meldet das.
-- **Parallele Fragen an den Menschen** mit gleicher Nummerierung. Gib jeder Frage einen
-  eindeutigen Namen; ist eine Antwort mehrdeutig zuordenbar, frag kurz nach, bevor ein
-  Ticket auf der falschen Lesart startet.
+- **Der Bau in main ist alt.** Worker bauen in ihren Kopien; der Mensch öffnet main.
+- **Grüne Tests, weil die Tests geändert wurden.** Der Prüfer liest Teständerungen
+  genauer als Code.
+- **Halbfertige gemeinsame Zustände.** Wer eine nicht versionierte Datei ändert und nicht
+  fertig wird, stellt die Sicherung zurück und meldet es.
