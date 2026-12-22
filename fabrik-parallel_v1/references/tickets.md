@@ -12,6 +12,7 @@ bis zur nächsten Überschrift.
 ```
 Ticket <ID> – <Titel>
 ROLLE: Umsetzer | Spezialist (mit Grund; bei Tabu-Domäne: wodurch freigegeben)
+GRÖSSE: S | M | L
 RISIKO: normal | heikel (heikel = zwei Prüfer)
 SPIELRAUM: eng | normal | frei
 ARBEITSORT: Worktree <pfad> (Zweig <name>), NICHT der Hauptbaum und kein anderer
@@ -20,7 +21,9 @@ PARALLEL LÄUFT: <andere Tickets in einem Satz> – deshalb: reservierte Nummern
   (ADR …, Entscheid …), Listen nur am Ende anfügen, <Bereich> nicht anfassen.
 SCHNITTSTELLE <Name>: Eigentümer <Ticket>. Signatur, Einheiten, Rundung, Fehlerfall …
 Entscheide: <Nummer aus docs/fabrik-entscheide.md>, Antwort des Menschen WÖRTLICH.
+BEGRIFFE: <die in GLOSSARY.md geklärten, die hier vorkommen> | keine
 Ziel: ein Satz.
+RISKANTESTE ANNAHME (Pflicht bei heikel): <woran alles scheitern könnte> – prüfen mit: <Kommando oder Stelle>
 Kontext lesen: Pfade mit ungefähren Zeilen. Keine eingefügten Inhalte.
 Vorgaben: nummeriert. Je Vorgabe ein Zahlenbeispiel, wo es um eine Regel geht. Dazu:
   - was unverändert bleiben muss und wie das zu belegen ist,
@@ -28,10 +31,17 @@ Vorgaben: nummeriert. Je Vorgabe ein Zahlenbeispiel, wo es um eine Regel geht. D
 Write-Set:
 src/genauer/pfad.py
 tests/test_pfad.py (neu)
+Liest:
+src/worauf/es/aufbaut.py
 Akzeptanzkriterien: nummeriert, je einzeln prüfbar (Kommando oder Zahl); Zahl der
   verlangten Negativproben; welches Gate.
 Nicht Teil: …
 ```
+
+**Liest** nennt Dateien, deren Verhalten das Ticket voraussetzt, ohne sie zu ändern: importierte
+Module, aufgerufene Funktionen, gelesene Konfiguration. Nicht aufführen, was alle benutzen und
+niemand ändert. Nichts dergleichen: «Liest: keine». `beruehrung.sh` meldet damit, wenn ein
+anderes Ticket diese Grundlage ändert.
 
 Im Write-Set steht ein Pfad je Zeile. `ordner/` und `*` sind erlaubt, aber nur, wenn
 kein anderes Ticket dort schreibt. Basis-Commit und Regeln wie «kein Commit» stehen
@@ -48,6 +58,17 @@ nicht im Ticket: die Basis hält `.fabrik/basis` fest, die Regeln trägt die Rol
 Fachliche Regeln, Tabus und der Schreibbereich sind bei **keiner** Stufe frei. Was der
 Worker gewählt hat und jemand anderes anders gewählt hätte, meldet er unter «SELBST
 GESETZT».
+
+## Prüffälle vor dem Bau
+
+Bei GRÖSSE M oder L oder RISIKO heikel schreibt ein `fabrik-pruefer` **vor** dem Bau Prüffälle nach
+`.fabrik/prueffaelle/<ID>.md` im Hauptbaum. Der Umsetzer erfährt nichts davon, weder im Ticket noch
+in einer Nachricht; die Sperre verhindert, dass er sie öffnet. Die Abnahme macht ein anderer Prüfer.
+
+- Meldet er eine Stelle, die das Ticket offen lässt, klärst du sie zuerst (Nachtrag, oder Frage an
+  den Menschen). Das ist der billigste Zeitpunkt.
+- Ändert ein Nachtrag eine Vorgabe, werden die betroffenen Fälle nachgeführt.
+- Scheitert ein Fall in der Abnahme, bekommt der Umsetzer Vorgabe, Erwartet und Ist, nicht die Datei.
 
 ## Wirkung nachweisen
 
@@ -83,3 +104,18 @@ Gate rot oder Rückmeldung abgeschnitten gilt als `BLOCKED`, egal was der Worker
 `.fabrik/abnahme/<ID>.md`. Bei heiklen Tickets schreibt der zweite Prüfer nach
 `<ID>-bruch.md`; ist sein Verdikt strenger, überträgst du es in `<ID>.md`. Ein Verdikt
 gilt nur für den Werkstand, der darin steht.
+
+## Befunde filtern: nach der Abnahme, nicht in ihr
+
+Der Prüfer meldet alles, auch Unsicheres. Danach:
+
+1. **Liste zuerst.** Jeder Befund jedes Prüfers behält seine Nummer. Zusammengelegt wird nur, was
+   dieselbe Ursache nennt; dieselbe Zeile genügt nicht. Im Zweifel getrennt lassen.
+2. **BELEGT** ab «mittel»: beheben, dann Nachprüfung.
+3. **VERMUTET** ab «mittel»: gesammelt an einen `fabrik-aufklaerer` mit Auftrag «Widerlegen».
+   WIDERLEGT gilt nur mit einer Fundstelle, die genau diesen Befund ausschliesst. BESTÄTIGT →
+   beheben. UNKLAR → `fabrik-spezialist` klärt; bleibt es unklar, Frage an den Menschen.
+4. **Tief**: ins Sammelticket, eine Zeile je Befund.
+
+Jede Nummer endet als behoben, widerlegt (mit Fundstelle), Sammelticket oder Frage. Gemergt wird erst,
+wenn ab «mittel» nichts offen ist.

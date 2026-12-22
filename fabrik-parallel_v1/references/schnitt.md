@@ -62,7 +62,7 @@ Tickets dürfen gleichzeitig laufen, wenn sie sich in keiner Ebene überschneide
 
 | Ebene | Frage | Wie feststellen |
 |---|---|---|
-| 1 Quelltext | Gleiche Dateien? | `scripts/beruehrung.sh <tickets>` |
+| 1 Quelltext | Gleiche Dateien? Liest eines, was ein anderes ändert? | `scripts/beruehrung.sh <tickets>` |
 | 2 Abgeleitete Erwartungen | Ändern beide ein Ergebnis oder einen Ausgabetext, den Tests festhalten (Aufzeichnungen, Fingerabdrücke, feste Zahlen)? **Häufigste Falle.** | Aufklärer: «Welche Tests tragen feste Werte, die von X abhängen?» |
 | 3 Gemeinsame Zustände | Ändert eines etwas ausserhalb der Versionierung, das andere lesen (Stammdaten, Datenbank, Ports)? | Projektwerte |
 | 4 Fortlaufende Listen | Fügen beide an Logs oder nummerierte Reihen an? | Nummern im Ticket fest reservieren, nur am Ende anfügen; dann parallel erlaubt |
@@ -72,6 +72,8 @@ Faustregeln:
 
 - Gleiche Datei heisst gleiche Bahn. Ausnahme nur bei klar getrennten Abschnitten und
   einem Grund im Plan.
+- Meldet das Skript `LIEST`: das lesende Ticket kommt danach. Gleichzeitig nur, wenn sich das
+  Gelesene nachweislich nicht ändert oder als SCHNITTSTELLE vorher festgeschrieben ist.
 - Zwei Tickets, die Ergebnisse oder Ausgabetexte desselben Kerns ändern, sind seriell,
   auch wenn sie verschiedene Funktionen anfassen.
 - Ein neues, optionales Feld, ohne das alles bitgleich bleibt, verträgt sich mit fast

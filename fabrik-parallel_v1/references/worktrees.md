@@ -24,6 +24,7 @@ unter etwa 80 Zeilen, weil jeder Worker die Datei liest:
 - **Secrets-Scan** vor dem Commit.
 - **Kontextgrenze** und wie sie gemessen wird.
 - **Scratch-Ort** für Worker und Prüfer.
+- **Glossar**: `GLOSSARY.md`, falls vorhanden; geklärte Begriffe gelten für alle.
 - **Messwerte**: Ticketgrössen und Bahnenzahl, die sich hier bewährt haben.
 
 Fehlt etwas davon, gilt die sichere Annahme: erzeugte Ausgaben kopieren statt
@@ -49,6 +50,9 @@ $S/wt-pruefen.sh T1             # ohne ID: alle offenen Worktrees, je eine Zeile
 
 `BEANSTANDET: ausserhalb:<pfad>` heisst: zurück an den Worker oder Write-Set per Nachtrag
 erweitern, nachdem du die Berührung geprüft hast. Nie stillschweigend durchwinken.
+
+`SIGNAL`-Zeilen nennen Entscheide, die in der Änderung stecken (Abhängigkeit, Migration, gelöschter
+oder übersprungener Test …). Was «NICHT GEMELDET» ist, behandelst du nach `fragen.md` Abschnitt 6.
 
 **Nach der Abnahme**, im Worktree:
 
@@ -88,6 +92,18 @@ Die Skripte vergleichen eine Prüfsumme über alle Dateien ausser `.fabrik/`. Ei
 
 `wt-mergen.sh` erkennt nicht, ob beim Hineinmergen von main ein Konflikt von Hand
 gelöst wurde. Dass dann eine neue Abnahme nötig ist (Regel 10), musst du selbst einhalten.
+
+**Sperre** (`sperre.py`, läuft als Hook der Rollen von selbst): hält Umsetzer und Spezialist im
+Write-Set, verbietet allen Rollen schreibendes git (der Bahnführer darf committen) und verdeckt
+Prüffälle vor dem Umsetzer und den Bericht vor dem Prüfer. Sie sieht keine Dateien, die ein Skript
+oder eine Umleitung schreibt; `wt-pruefen.sh` bleibt darum Pflicht. Sperrt sie zu Unrecht, erweiterst
+du das Write-Set oder machst den Schritt selbst und notierst den Fall in `docs/fabrik.md`. Liegen die
+Rollen nur im Projekt (`.claude/agents`), laufen die Hooks erst, wenn der Ordner in Claude Code als
+vertrauenswürdig bestätigt ist.
+
+**Messung** (`messen.py`, ebenfalls als Hook): je Agentenlauf eine Zeile in `.fabrik/messung.tsv`.
+`$S/messen.py bericht` zeigt je Ticket und Rolle Läufe, Nacharbeit, Tokens und Agentenzeit. Die Zeiten
+gleichzeitiger Agenten überlappen; ihre Summe ist nicht die Wartezeit. Beide brauchen `python3`.
 
 ## 3 Abgleich als Arbeitsblatt
 

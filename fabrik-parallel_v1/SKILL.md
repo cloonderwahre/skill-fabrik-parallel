@@ -37,8 +37,8 @@ Pfade wie `references/…` und `scripts/…` gelten ab dem Ordner dieses Skills.
    `fabrik-spezialist`.
 9. Kein Ticket ohne Write-Set, Berührungsvermerk, Spielraum und prüfbares
    Akzeptanzkriterium. Keine Schnittstelle zwischen zwei Tickets ohne Eigentümer.
-10. Nichts landet in main, das nicht blind abgenommen ist. Wer nach der Abnahme noch
-    etwas ändert, braucht eine Nachprüfung.
+10. Nichts landet in main, das nicht blind abgenommen ist oder auf einer offenen Frage
+    beruht. Wer nach der Abnahme noch etwas ändert, braucht eine Nachprüfung.
 11. Wirtschaftlichkeit senkt nie die Qualitätslatte. Parallelität auch nicht. Gespart
     wird an Wiederholung, nie an Prüfung oder an gemeldeten Risiken.
 
@@ -48,11 +48,11 @@ Pfade wie `references/…` und `scripts/…` gelten ab dem Ordner dieses Skills.
 |---|---|---|---|
 | 0 | Lead (du) | Sitzung | Ziel, Schnitt, Entscheide, Merge. |
 | 1 | `fabrik-bahnfuehrer` | opus / medium | Führt EINE lange Bahn in EINEM Worktree: startet Umsetzer und Prüfer nacheinander, committet auf dem Zweig. Schreibt keinen Code, merged nicht, entscheidet nichts Fachliches. |
-| 1–2 | `fabrik-umsetzer` | opus / high | Implementierung samt Tests nach klarem Ticket. |
-| 1–2 | `fabrik-spezialist` | opus / xhigh | Heikles (Rechenregeln, Migrationen, Nebenläufigkeit, Sicherheit), zweite Anläufe, Konflikte. |
-| 1–2 | `fabrik-pruefer` | opus / high | Blinde Abnahme. |
-| 1–2 | `fabrik-aufklaerer` | sonnet / medium | Verstehen: Datenfluss, Berührungsanalyse, Ticketprobe, Abgleich. Nur lesend. |
-| 1–2 | `fabrik-kundschafter` | haiku / low | Finden, zählen, Listen, Logs verdichten. Keine Urteile. |
+| 1–2 | `fabrik-umsetzer` | opus / medium | Implementierung samt Tests nach klarem Ticket. |
+| 1–2 | `fabrik-spezialist` | opus / high | Heikles (Rechenregeln, Migrationen, Nebenläufigkeit, Sicherheit), zweite Anläufe, Konflikte. |
+| 1–2 | `fabrik-pruefer` | opus / high | Prüffälle vor dem Bau, blinde Abnahme. |
+| 1–2 | `fabrik-aufklaerer` | sonnet / medium | Verstehen: Datenfluss, Berührungsanalyse, Ticketprobe, Abgleich, Befunde widerlegen. Nur lesend. |
+| 1–2 | `fabrik-kundschafter` | haiku / medium | Finden, zählen, Listen, Logs verdichten. Keine Urteile. |
 
 **Bahnführer nur**, wenn eine Bahn mindestens drei Tickets hintereinander hat und
 gleichzeitig andere Bahnen laufen. Er hält deren Einzelheiten aus deinem Kontext. Bei
@@ -65,7 +65,8 @@ der Rollen-Datei als erster Leseanweisung. Sag das dem Menschen einmal.
 
 ## Ablauf
 
-**1. Aufnahme.** Offene Punkte legst du nach `references/fragen.md` gesammelt vor. Bei
+**1. Aufnahme.** Offene Entscheide klärst du in Fragerunden nach `references/fragen.md`: bei
+grossen oder heiklen Vorhaben vollständig, sonst nur, was das Ergebnis sichtbar ändert. Bei
 trivialen Aufgaben sagst du, dass Orchestrierung sich nicht lohnt, und erledigst es
 direkt.
 
@@ -76,7 +77,7 @@ gleichzeitig. Nie «schau dir das Modul an».
 zusammenhalten, was denselben Kontext braucht (Code und seine Tests immer);
 Schnittstellen und viel berührte Dateien zuerst als **Fundament-Ticket** nach main;
 dann **Bahnen** bilden (innerhalb nacheinander, untereinander gleichzeitig).
-`scripts/beruehrung.sh` vergleicht die Write-Sets, der Aufklärer den Rest.
+`scripts/beruehrung.sh` vergleicht, was Tickets ändern und lesen, der Aufklärer den Rest.
 
 **4. Ticketprobe.** Ein `fabrik-aufklaerer` liest alle Tickets der Runde zusammen:
 Widersprüche, Schnittstellen ohne Eigentümer, unprüfbare Kriterien, zu gross oder zu
@@ -97,7 +98,7 @@ seit Rundenbeginn gegen das Ziel, nicht nochmals jedes Ticket).
 
 **8. Abschluss.** Kein Worktree offen, erzeugte Ausgaben aktuell, Zustand nachgeführt.
 Bericht: was gemergt und geprüft ist, was offen bleibt, was du bewusst nicht angefasst
-hast.
+hast, dazu die Messung (`scripts/messen.py bericht`).
 
 ## Ein Ticket im Worktree
 
@@ -106,12 +107,15 @@ Kommandos und Fallen: `references/worktrees.md`.
 1. **Anlegen**: `scripts/wt-neu.sh <ID>`, für das nächste Ticket derselben Bahn
    `scripts/wt-neu.sh --weiter <WORKTREE-ID> <ID>`. Das Ticket wird in den Worktree
    verschoben; dort liegt ab jetzt die einzige gültige Fassung.
-2. **Beauftragen** mit drei Zeilen: Ticketpfad, Worktree-Pfad, Berichtspfad. Alles
+2. **Prüffälle** bei GRÖSSE M oder L oder RISIKO heikel: Ein `fabrik-pruefer` schreibt sie vor dem
+   Bau (`references/tickets.md`). Der Umsetzer erfährt nichts davon.
+3. **Beauftragen** mit drei Zeilen: Ticketpfad, Worktree-Pfad, Berichtspfad. Alles
    andere steht im Ticket.
-3. **Der Worker committet nicht.** Sein Werk ist der uncommittete Diff.
-4. **Mechanisch prüfen**: `scripts/wt-pruefen.sh <ID>` (Write-Set, Basis, Gate,
+4. **Der Worker committet nicht.** Sein Werk ist der uncommittete Diff.
+5. **Mechanisch prüfen**: `scripts/wt-pruefen.sh <ID>` (Write-Set, Basis, Gate,
    Hauptbaum unberührt). Erst wenn die Zeile OK sagt, startet der Prüfer.
-5. **Blinde Abnahme**, dann committest du auf dem Zweig, mit der Ticket-ID in der
+   SIGNAL-Zeilen zeigen Entscheide, die in der Änderung stecken.
+6. **Blinde Abnahme**, dann committest du auf dem Zweig, mit der Ticket-ID in der
    ersten Zeile, nach dem Secrets-Scan.
 
 ## Sauber mergen
@@ -139,7 +143,7 @@ vermerkst es ehrlich und lässt das Gate nochmals laufen. Alles andere ist ein B
 ## Blinde Abnahme
 
 Pflicht für jede inhaltliche Änderung. Der `fabrik-pruefer` bekommt Ticketpfad (samt
-Nachträgen), Worktree, Basis-Commit und Verdiktpfad – nicht den Bericht des Workers,
+Nachträgen), Worktree, Basis-Commit, Prüffälle und Verdiktpfad – nicht den Bericht des Workers,
 nicht dessen Begründung, nicht deine Zusammenfassung oder Vermutung. Das ist die einzige
 Unabhängigkeit, die du hast.
 
@@ -147,6 +151,8 @@ Unabhängigkeit, die du hast.
   Nebenläufigkeit, Datenverlust möglich): zwei Prüfer gleichzeitig mit
   verschiedenem Blick – einer gegen das Ticket, einer sucht nur, wie man das Werk
   bricht. Sie wissen nichts voneinander; es gilt das strengere Verdikt.
+- Der Prüfer meldet **alles**, auch Unsicheres. Gefiltert wird danach, Nummer für Nummer, nach
+  `references/tickets.md`; kein Befund verschwindet still.
 - `BESTÄTIGT` → Commit, Merge.
 - `BESTÄTIGT_MIT_BEFUNDEN` → nichts verletzt das Ticket. Beheben (dann kurze
   Nachprüfung nur der Änderung) oder ins Sammelticket.
@@ -168,13 +174,19 @@ arbeitest du, ohne ihn zu unterbrechen.
 
 - **Fachliches, Unumkehrbares, Tabus, Umfang, Verwerfen von Arbeit, Abbruch**: immer
   der Mensch. Auch jede fachliche Regel, die ein Worker selbst gesetzt hat.
+- **Jede Frage** hat Titel, kurze verständliche Erklärung, Möglichkeiten und deine
+  Empfehlung. Fragen kommen in Runden: alle, die jetzt beantwortbar sind, zusammen.
 - **Technisches, umkehrbar, nach aussen unsichtbar**: du entscheidest, trägst es ein
-  und nennst es im nächsten Bericht.
+  und zeigst es im nächsten Bericht unter «ohne dich entschieden», mit dem Weg zurück.
 - Wie viel ein Worker selbst wählen darf, steht als **Spielraum** (eng, normal, frei)
   im Ticket. Der Mensch kann ihn je Bahn setzen.
 - Jeder Entscheid steht in `docs/fabrik-entscheide.md`: Frage, Antwort wörtlich,
-  betroffene Tickets, Status. Tickets zitieren daraus.
-- **Warte nicht.** Eine offene Frage blockiert nur ihre Bahn.
+  Folgen, wovon er abhängt, betroffene Tickets. Tickets zitieren daraus.
+- **Was von einer offenen Frage abhängt, wartet; alles andere läuft weiter.** Nichts wird
+  vorläufig auf deiner Empfehlung gebaut.
+- **Neue dauerhafte Prüfungen** (nach einem wiederholbaren Fehler in main) schlägst du vor.
+  Eingeführt werden sie nur, wenn der Mensch genau diese Prüfung bestätigt.
+- Musste ein Begriff geklärt werden, kommt er in `GLOSSARY.md` und in die Tickets.
 
 ## Laufender Abgleich zwischen den Worktrees
 
