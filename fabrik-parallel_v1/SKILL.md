@@ -26,6 +26,7 @@ Pfade wie `references/…` und `scripts/…` gelten ab dem Ordner dieses Skills.
 2. Du liest keine Datei über ~150 Zeilen selbst und suchst nicht repo-weit. Dafür
    gibt es `fabrik-kundschafter` und `fabrik-aufklaerer`.
 3. Kein Kommando mit mehr als 30 Zeilen Ausgabe. Das Gate gibt eine Ergebniszeile.
+   **Tests laufen bei allen Rollen nur über `gate.sh`** (`references/worktrees.md` Abschnitt 3).
 4. **Ein Worktree hat zu jeder Zeit genau einen schreibenden Worker.** Im Hauptbaum
    schreibt niemand ausser dir beim Mergen – Ausnahme sind Tickets an gemeinsamen,
    nicht versionierten Zuständen; sie laufen allein.
@@ -90,7 +91,8 @@ den Parallelschnitt mit und beginnst.
 
 **6. Ausführung.** Je Bahn ein Worktree. Du arbeitest Rückmeldungen ab, wie sie
 eintreffen. **Fertigstellen geht vor Neubeginn**: Warten zwei Worktrees auf Abnahme
-oder Merge, startest du keine neue Bahn.
+oder Merge, startest du keine neue Bahn. Meldet `wt-neu.sh` `BAHN NEIN`, trägt der Rechner
+gerade keine weitere: Schliess zuerst eine offene ab. Übergehen darf das nur der Mensch.
 
 **7. Rundenabnahme.** Sind alle Bahnen einer Runde in main und haben mindestens zwei
 Bahnen Code geändert, prüft ein frischer `fabrik-pruefer` das **Zusammenspiel** (Diff
@@ -128,7 +130,8 @@ Geprüft wird **vor** main, nicht danach. Bahnen gehen einzeln nacheinander hine
    Stand** ab.
 2. **Auch ohne Konflikt** können sich zwei richtige Änderungen beissen. Berührt das
    Neue in main die Annahmen des Tickets, prüft ein Prüfer den zusammengeführten Stand.
-3. Volles Gate auf dem committeten Zweig: `gate.sh voll -- <kommando>`.
+3. Volles Gate auf dem committeten Zweig: `gate.sh voll -- <kommando>`. Es ist vor **jedem** Merge
+   Pflicht. Lief es auf genau diesem Stand schon grün, meldet das Skript das Ergebnis sofort.
 4. `scripts/wt-mergen.sh <WORKTREE-ID>`. Es merged nur, wenn Abnahme und Gate genau zu
    dem Stand gehören, der danach in main liegt. Ein zweites Gate auf main entfällt.
 5. Erzeugte Ausgaben in main neu bauen, Worktree entfernen, Zustand nachführen.
@@ -138,7 +141,7 @@ machst du den Schritt von Hand, mit denselben Bedingungen, und sagst es.
 
 Rotes Gate: Stell zuerst fest, **welcher** Test rot ist. Ist es ein Laufzeit- oder
 Lasttest, wiederhol ihn einzeln; wird er grün, kommt er in `.fabrik/flaky.txt`, du
-vermerkst es ehrlich und lässt das Gate nochmals laufen. Alles andere ist ein Befund.
+vermerkst es ehrlich und lässt das Gate mit `--neu` nochmals laufen. Alles andere ist ein Befund.
 
 ## Blinde Abnahme
 

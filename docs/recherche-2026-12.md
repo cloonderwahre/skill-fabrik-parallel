@@ -86,3 +86,17 @@ Messungen; am Fabrik-Skill selbst ist noch nichts gemessen.
 
 Nicht übernommen: Sonnet für kleine Tickets (7), Sammelzweig je Runde (8), Prüfer eines
 anderen Anbieters (13).
+
+## Dritte Runde vom 27.12.2026: weniger RAM und CPU
+
+Anlass: Mehr als vier Worktrees gleichzeitig überlasten den Rechner. Vorher wartete nur das volle Gate
+in einer Schlange; schnelle Gates und die Tests der Prüfer liefen unbegrenzt nebeneinander.
+
+| Änderung | Grundlage |
+|---|---|
+| Testprozesse begrenzen | [Jest](https://jestjs.io/docs/cli) und [Vitest](https://main.vitest.dev/config/maxworkers) nehmen je Lauf alle Kerne minus einen, [pytest-xdist](https://pytest-xdist.readthedocs.io/en/stable/distribution.html) mit `-n auto` alle; `VITEST_MAX_WORKERS` und `PYTEST_XDIST_AUTO_NUM_WORKERS` begrenzen das (nachgeprüft) |
+| Beim Bauen nur betroffene Tests | [arXiv 2603.17973](https://arxiv.org/abs/2603.17973): Agenten, die die betroffenen Tests kennen, machten weniger kaputt (1.82 statt 6.08 %); kleine Stichprobe, andere Modelle. Das volle Gate vor dem Merge bleibt |
+| Lead-Sitzung zwischen grossen Runden neu starten | [Claude Code: Troubleshooting](https://code.claude.com/docs/en/troubleshooting) |
+
+Eigene Festlegungen ohne Quelle: zwei Plätze, 700 MB je Bahn, zwei Stunden Gültigkeit eines grünen Ergebnisses.
+In Wegwerf-Repositories auf Linux geprüft; auf macOS und in einem echten Projektlauf noch nicht.

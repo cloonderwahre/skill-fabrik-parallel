@@ -10,6 +10,7 @@
 # Liest (falls vorhanden) im Hauptbaum, ein Pfad je Zeile, # für Kommentare:
 #   .fabrik/worktree-links   wird verknüpft (nur lesen / gross); auch «ziel -> /absolute/quelle»
 #   .fabrik/worktree-copies  wird kopiert (Läufe schreiben hinein)
+# Ende 75 = der Rechner trägt gerade keine weitere Bahn (lauf.py frei); FABRIK_TROTZDEM=1 übergeht das.
 set -euo pipefail
 HIER="$(cd "$(dirname "$0")" && pwd -P)"; . "$HIER/lib.sh"
 
@@ -30,7 +31,7 @@ lade_ticket() { # <id>
   writeset_aus "$nach" > "$WT/.fabrik/writeset"
   echo "$1" > "$WT/.fabrik/ticket"; echo "$1" >> "$WT/.fabrik/bahn"
   git -C "$WT" rev-parse HEAD > "$WT/.fabrik/basis"
-  rm -f "$WT/.fabrik/gate-status"
+  rm -f "$WT/.fabrik/gate-status" "$WT"/.fabrik/gate-gruen-*.json
 }
 
 melde() { echo "$1 $WT · Ticket $2 · Zweig $(git -C "$WT" rev-parse --abbrev-ref HEAD) · Basis $(git -C "$WT" rev-parse --short HEAD) · Write-Set $(wc -l < "$WT/.fabrik/writeset" | tr -d ' ') · Platz $(cat "$WT/.fabrik/platz")"; }
@@ -43,6 +44,7 @@ if [ "${1:-}" = "--weiter" ]; then
   pruefe_ticket "$3"
   [ -z "$(git -C "$WT" status --porcelain --untracked-files=all | grep -v ' \.fabrik/' || true)" ] ||
     abbruch "Worktree $2 enthält uncommittete Arbeit; voriges Ticket zuerst abnehmen und committen"
+  "$HIER/lauf.py" stopp "$WT"   # Dev-Server des vorigen Tickets
   lade_ticket "$3"; melde WEITER "$3"; exit 0
 fi
 
@@ -52,6 +54,14 @@ ZWEIG="$(echo "$ID" | tr '[:upper:]' '[:lower:]')"
 pruefe_ticket "$ID"
 [ -z "$(git -C "$HAUPT" status --porcelain --untracked-files=all | grep -v ' \.fabrik/' || true)" ] || abbruch "Hauptbaum nicht sauber"
 [ -z "$(worktree_von "$ID")" ] || abbruch "Worktree $ID gibt es schon"
+
+# Läuft schon eine Bahn, startet die nächste nur, wenn der Rechner sie trägt.
+offen=0; while IFS= read -r w; do [ ! -f "$w/.fabrik/ticket" ] || offen=1; done <<LISTE
+$(git worktree list --porcelain | sed -n 's/^worktree //p' | sed 1d)
+LISTE
+if [ $offen = 1 ] && [ -z "${FABRIK_TROTZDEM:-}" ]; then
+  "$HIER/lauf.py" frei || { echo "WARTET $ID: zuerst eine offene Bahn abschliessen" >&2; exit 75; }
+fi
 
 # Lokal ausschliessen (nicht versioniert, gilt für alle Worktrees): Arbeitsdateien der
 # Fabrik und verknüpfte Pfade. Ohne Schrägstrich am Ende, weil «data/» in .gitignore

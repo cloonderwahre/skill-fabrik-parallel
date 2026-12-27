@@ -99,9 +99,10 @@ Schätze je Ticket die Arbeit grob in Punkten (S = 1, M = 2, L = 4). Rechne:
 Breite: die **kleinste** dieser Zahlen.
 
 1. Bahnen, die sich wirklich nicht berühren.
-2. Vier schreibende Worker als Obergrenze zu Beginn. Mehr erst, wenn eine Runde ohne
-   Merge-Konflikt und ohne wartende Abnahmen lief.
-3. Was Rechner und Gate tragen (Projektwerte).
+2. Was der Rechner trägt: `lauf.py frei`, gemessen statt geschätzt. `wt-neu.sh` prüft es vor
+   jeder weiteren Bahn.
+3. Was du abnehmen und mergen kannst. Gab es in der letzten Runde einen Merge-Konflikt oder
+   wartende Abnahmen: eine Bahn weniger.
 4. Was der Mensch an Entscheiden und Meilensteinen noch wirklich liest.
 
 Lange Bahnen zuerst starten; Kurzes füllt Lücken. Kundschafter und Aufklärer zählen

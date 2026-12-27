@@ -7,8 +7,10 @@ Schnitt und Berührungsanalyse stehen in `schnitt.md`.
 Der Skill ist projektneutral. Was je Projekt anders ist, steht in `docs/fabrik.md`,
 unter etwa 80 Zeilen, weil jeder Worker die Datei liest:
 
-- **Gate**: Kommando für das schnelle und das volle Gate, Dauer. Volle Gates laufen
-  einzeln; `gate.sh` stellt sie in eine Warteschlange.
+- **Gate**: Kommando für das schnelle und das volle Gate, Dauer. Kein Watch-Modus.
+- **Betroffene Tests**: Kommando, das nur die Tests zu geänderten Dateien ausführt (z. B.
+  `vitest run --changed`, `jest --findRelatedTests <dateien>`, `pytest <testdateien>`).
+- **Last** (`.fabrik/last.conf`): nur, was von der Vorgabe abweicht, siehe Abschnitt 3.
 - **Einrichten**: Kommando, das in einem frischen Worktree die Abhängigkeiten bereitstellt.
 - **Worktree-Ort**, falls nicht `../<projekt>-wt/<ID>`.
 - **Verknüpfen** (`.fabrik/worktree-links`, ein Pfad je Zeile): nicht versionierte
@@ -105,7 +107,40 @@ vertrauenswürdig bestätigt ist.
 `$S/messen.py bericht` zeigt je Ticket und Rolle Läufe, Nacharbeit, Tokens und Agentenzeit. Die Zeiten
 gleichzeitiger Agenten überlappen; ihre Summe ist nicht die Wartezeit. Beide brauchen `python3`.
 
-## 3 Abgleich als Arbeitsblatt
+## 3 Last: Tests, RAM, CPU
+
+Alle Testläufe aller Worktrees teilen sich wenige Plätze. Darum startet niemand Tests direkt:
+
+| Aufruf | Wer, wann | Platz |
+|---|---|---|
+| `gate.sh test -- <kommando>` | Umsetzer beim Bauen: nur betroffene Tests | einer |
+| `gate.sh schnell -- <kommando>` | Umsetzer vor der Abgabe | einer |
+| `gate.sh abnahme -- <kommando>` | Prüfer: Prüffälle, Negativproben, eigene Tests | einer |
+| `gate.sh voll -- <kommando>` | Lead vor jedem Merge, sonst nur, wenn das Ticket es verlangt | alle; läuft allein |
+
+- **Prozesse**: Das Skript teilt die Kerne auf die Plätze auf und gibt den Tests tiefere Priorität. Vitest,
+  pytest-xdist und Cargo halten sich von selbst daran. Jest braucht es im Kommando:
+  `gate.sh voll -- sh -c 'npx jest --maxWorkers=$FABRIK_KERNE'`. Bei anderen Werkzeugen `$FABRIK_KERNE`
+  an deren Schalter geben; steht im Projekt eine feste Zahl, geht sie vor.
+- **Warten**: Ein Lauf kann in der Schlange stehen. Gib dem Kommando `timeout: 600000` oder starte es im
+  Hintergrund. `GATE BESETZT` heisst nochmals starten, nicht am Skript vorbei testen.
+- **Wiederverwendung**: Dasselbe Gate auf demselben Stand läuft nicht nochmals, höchstens zwei Stunden lang
+  und nur nach Grün. Geänderter Code, Pakete, ignorierte Dateien oder Umgebungsvariablen machen es
+  ungültig. **Was ausserhalb des Ordners liegt, sieht das Skript nicht.** Hängt das Gate an einer Datenbank
+  oder am Netz, gehört `WIEDERVERWENDEN=nein` in `.fabrik/last.conf`. `--neu` erzwingt einen Lauf.
+- **Dienste** (Dev-Server): `.fabrik/bin/lauf.py dienst -- <kommando>`, beenden mit `.fabrik/bin/lauf.py stopp`.
+  Beim nächsten Ticket der Bahn und beim Merge enden sie von selbst. Vor dem Verwerfen eines Worktrees
+  zuerst `stopp`. Nie Prozesse beenden, die du nicht gestartet hast.
+- **Breite**: `lauf.py frei` rechnet aus freiem RAM und gemessenem Bedarf, ob eine weitere Bahn Platz hat;
+  `wt-neu.sh` fragt es vor jeder weiteren. Es sagt auch nein, wenn Tests länger warten als laufen.
+- **Messwerte**: `.fabrik/last.tsv`, ausgewertet mit `messen.py bericht`. Der RAM-Wert zählt gemeinsam
+  genutzten Speicher mehrfach und liegt darum eher zu hoch.
+
+Vorgaben für `.fabrik/last.conf` (im Hauptbaum, eine Zeile je Wert): `PLAETZE=2`, `KERNE` alle minus einen,
+`RAM_JE_BAHN_MB=700` (Startwert, nicht gemessen), `RAM_RESERVE_MB` ein Zehntel, mindestens 1024. Ist der
+Rechner trotzdem überlastet: zuerst `PLAETZE=1`.
+
+## 4 Abgleich als Arbeitsblatt
 
 ```
 Anlass: <Entscheid / Merge von X / «betrifft andere»>
@@ -116,7 +151,7 @@ Wartende Tickets: wird eines frei? wird eines hinfällig?
 
 Ergebnis in `.fabrik/state.json`. Wer «nein» hat, bekommt keine Nachricht.
 
-## 4 Typische Fallen
+## 5 Typische Fallen
 
 - **Arbeitsordner springt zurück.** Ein Subagent startet im Ordner der Hauptsitzung, und
   `cd` gilt nur für das eine Kommando. Darum absolute Pfade bei Dateien und

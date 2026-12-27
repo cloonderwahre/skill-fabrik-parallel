@@ -34,7 +34,7 @@ tests/test_pfad.py (neu)
 Liest:
 src/worauf/es/aufbaut.py
 Akzeptanzkriterien: nummeriert, je einzeln prüfbar (Kommando oder Zahl); Zahl der
-  verlangten Negativproben; welches Gate.
+  verlangten Negativproben; welches Gate (Vorgabe: schnell; voll läuft vor dem Merge).
 Nicht Teil: …
 ```
 

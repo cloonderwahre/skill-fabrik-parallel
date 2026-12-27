@@ -73,6 +73,23 @@ def k(n):
     return f"{n / 1000:.0f}k" if n < 1e6 else f"{n / 1e6:.1f}M"
 
 
+def last():
+    """Testläufe aus .fabrik/last.tsv (geschrieben von lauf.py), je Art."""
+    quelle = os.path.join(hauptbaum(os.getcwd()) or ".", ".fabrik", "last.tsv")
+    if not os.path.isfile(quelle):
+        return
+    arten = OrderedDict()
+    with open(quelle, encoding="utf-8") as f:
+        for zeile in f:
+            w = zeile.rstrip("\n").split("\t")
+            if len(w) == 10 and w[0] != "zeit":
+                arten.setdefault(w[3], []).append([int(x) for x in w[5:9]])
+    print("\nTestläufe:\nArt | Läufe | gewartet | gelaufen | CPU-Zeit | RAM-Spitze\n---|---|---|---|---|---")
+    for art, rs in arten.items():
+        warten, dauer, cpu, ram = zip(*rs)
+        print(f"{art} | {len(rs)} | {sum(warten)} s | {sum(dauer)} s | {sum(cpu)} s | {max(ram)} MB")
+
+
 def bericht():
     quelle = os.path.join(hauptbaum(os.getcwd()) or ".", ".fabrik", "messung.tsv")
     if not os.path.isfile(quelle):
@@ -107,6 +124,7 @@ def bericht():
         rollen.setdefault(f"{r['rolle']} ({r['modell']}, {r['effort']})", []).append(r)
     for name, rs in rollen.items():
         reihe(name, rs, "–")
+    last()
     for s in sorted({r["sitzung"] for r in laeufe.values() if os.path.isfile(r["sitzung"])}):
         (ein, neu, alt, aus), _, modell, _ = lies(s)
         print(f"\nLead, ganze Sitzung ({modell}): Eingabe neu {k(ein + neu)}, Cache gelesen {k(alt)}, Ausgabe {k(aus)}")

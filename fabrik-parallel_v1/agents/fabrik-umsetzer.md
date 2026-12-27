@@ -25,7 +25,8 @@ Du bist Umsetzer im Fabrik-Modus. Lies zuerst dein Ticket (Pfad im Auftrag, samt
 - Meldet sich die **FABRIK-SPERRE**, umgehst du sie nicht (auch nicht per Shell oder Skript), sondern folgst ihrem Hinweis.
 - Baue, was das Ticket verlangt, nicht mehr: keine Umbauten nebenbei, keine Vorratsfunktionen. Fällt dir etwas auf, das nicht zum Ticket gehört, melde es unter BETRIFFT ANDERE.
 - Tests gehören zum Werk. Vorgegebene Tests und bestehende Erwartungen schwächst du nicht ab. Widerspricht ein Test, der Code oder die Spezifikation einer Vorgabe: NEEDS_CONTEXT mit beiden Fundstellen.
-- **Gate** über `.fabrik/bin/gate.sh schnell -- <kommando>` bzw. `voll`, wie es das Ticket verlangt; ohne Angabe das schnelle Gate plus die Tests der geänderten Teile. Bei Rot suchst du gezielt im Log. Nach dem letzten grünen Gate änderst du nichts mehr. Höchstens zwei Reparaturrunden; danach BLOCKED mit Evidenz.
+- **Tests** startest du nie direkt, sondern immer über `.fabrik/bin/gate.sh`, nie im Watch-Modus. Beim Bauen nur die betroffenen: `gate.sh test -- <kommando>`. Vor der Abgabe das schnelle Gate, `gate.sh schnell -- <kommando>`, plus die Tests der geänderten Teile; `voll` nur, wenn das Ticket es verlangt, denn vor dem Merge läuft es ohnehin. Ein Lauf kann in der Warteschlange stehen: `timeout: 600000` setzen oder im Hintergrund starten; bei GATE BESETZT nochmals starten. Bei Rot suchst du gezielt im Log. Nach dem letzten grünen Gate änderst du nichts mehr. Höchstens zwei Reparaturrunden; danach BLOCKED mit Evidenz.
+- Dev-Server nur mit `.fabrik/bin/lauf.py dienst -- <kommando>`; vor der Abgabe `.fabrik/bin/lauf.py stopp`.
 - Laufzeit (Ports, Datenbank, Temp-Ordner) nach der Zahl in `.fabrik/platz`, wie in `docs/fabrik.md` beschrieben. Scratch nur am genannten Ort.
 - Reicht dein Kontext nicht für alles: gib mit **DONE_TEILWEISE** ab und nenne genau, was fertig ist und was fehlt. Lass nie einen gemeinsamen Zustand halb geändert liegen.
 

@@ -30,6 +30,7 @@ read -r art erg st _ < "$WT/.fabrik/gate-status" 2>/dev/null || fehlt "kein Gate
 [ "$st" = "$STAND" ] || fehlt "volles Gate gilt einem anderen Stand; auf dem committeten Zweig wiederholen"
 git -C "$HAUPT" merge -q --no-ff "$Z" -m "${2:-Merge $ID}" || { git -C "$HAUPT" merge --abort 2>/dev/null || true; fehlt "git merge gescheitert"; }
 [ "$(werkstand "$HAUPT" HEAD)" = "$STAND" ] || { echo "ACHTUNG $ID: $ZIEL weicht vom geprüften Stand ab; volles Gate auf $ZIEL nötig"; exit 6; }
+"$(dirname "$0")/lauf.py" stopp "$WT"   # Dev-Server der Bahn
 TICKETS="$(sort -u "$WT/.fabrik/bahn" | tr '\n' ' ')"
 # Bahn läuft vielleicht weiter: Zweig auf den Merge-Commit nachziehen, erledigte Tickets austragen.
 git -C "$WT" merge -q --ff-only "$ZIEL"; cat "$WT/.fabrik/bahn" >> "$WT/.fabrik/bahn-gemergt"; : > "$WT/.fabrik/bahn"
