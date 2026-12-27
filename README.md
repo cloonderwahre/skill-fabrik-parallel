@@ -83,6 +83,8 @@ flowchart TD
 ```
 
 - **Gate** heisst das Prüfkommando deines Projekts, zum Beispiel Tests, Typprüfung und Lint.
+- **Alle Tests teilen sich eine Warteschlange.** Zwei Läufe gleichzeitig sind die Vorgabe, das volle Gate
+  läuft allein. Es bleibt vor jedem Merge Pflicht.
 - Die **mechanische Prüfung** stellt fest, ob nur erlaubte Dateien geändert wurden und das Gate grün ist.
 - **Heikle Tickets** (Rechenregeln, Datenmigration, Sicherheit, Nebenläufigkeit) bekommen zwei Prüfer. Einer
   prüft gegen den Auftrag, der andere sucht nur, wie man das Ergebnis zum Scheitern bringt.
@@ -131,7 +133,7 @@ Was von einer offenen Frage abhängt, wartet. Alles andere läuft weiter.
 
 - Claude Code auf deinem Rechner, mit Zugang zu Opus, Sonnet und Haiku
 - `git` ab Version 2.20 und `bash`
-- `python3` für die Schreibsperre und die Messung. Ohne `python3` fallen beide aus, der Rest läuft.
+- `python3` (ab 3.8) für Gate, Schreibsperre und Messung.
 
 Die Skripte sind für Linux und macOS geschrieben, auf macOS aber noch nicht getestet. Für Windows ist
 nichts vorgesehen; am ehesten geht es in WSL.
@@ -245,6 +247,7 @@ Ein Beispiel für ein Node-Projekt:
 
 ```markdown
 # Fabrik: Projektwerte
+- Betroffene Tests: `npx vitest run --changed`
 - Gate schnell: `npm run lint && npm run test:unit` (rund 20 s)
 - Gate voll: `npm run check` (rund 4 min)
 - Einrichten im Worktree: `npm ci`
@@ -259,6 +262,20 @@ Braucht ein Worktree Dateien, die nicht in Git liegen, trägst du sie im Hauptor
 in `.fabrik/worktree-links`, was nur gelesen wird, und in `.fabrik/worktree-copies`, was Läufe verändern
 (oder kleine Konfiguration wie `.env`). Alle möglichen Werte stehen in
 [worktrees.md](fabrik-parallel_v1/references/worktrees.md).
+
+### RAM und CPU einstellen
+
+Meist brauchst du nichts einzustellen: Der Skill begrenzt gleichzeitige Tests und startet eine weitere Bahn
+nur, wenn genug RAM frei ist. Willst du etwas ändern, leg im Hauptordner `.fabrik/last.conf` an:
+
+```text
+PLAETZE=1              # gleichzeitige Testläufe (Vorgabe 2)
+KERNE=6                # Kerne für alle Tests zusammen (Vorgabe: alle minus einen)
+WIEDERVERWENDEN=nein   # wenn deine Tests eine Datenbank oder das Netz brauchen
+```
+
+Benutzt du Jest, gib ihm die Grenze mit: `npx jest --maxWorkers=$FABRIK_KERNE`. Was die Tests gebraucht
+haben, zeigt der Abschlussbericht. Alle Werte: [worktrees.md](fabrik-parallel_v1/references/worktrees.md), Abschnitt 3.
 
 ## Wo was liegt
 
@@ -292,6 +309,9 @@ in `.fabrik/worktree-links`, was nur gelesen wird, und in `.fabrik/worktree-copi
 | Der Lead sagt, die Rollen fehlen | `installieren.sh` nochmals ausführen und eine neue Sitzung starten. |
 | `Hauptbaum nicht sauber` | Offene Änderungen im Projektordner committen oder wegräumen. |
 | `NICHT GEMERGT …` | Die Zeile nennt, was fehlt, etwa eine Abnahme oder ein grünes Gate. Der Lead holt es nach. |
+| `BAHN NEIN …` | Das RAM reicht nicht für eine weitere Bahn, oder Tests warten schon länger, als sie laufen. Der Lead schliesst zuerst eine offene ab. |
+| `GATE BESETZT` | Kein Testplatz wurde rechtzeitig frei. Der Agent startet nochmals. |
+| Rechner bleibt überlastet | `PLAETZE=1` in `.fabrik/last.conf` setzen und Claude Code aktualisieren. |
 | `FABRIK-SPERRE` | Ein Agent wollte ausserhalb seines Bereichs schreiben oder etwas Verdecktes lesen. Der Lead klärt es. |
 | Bahnführer meldet «Verschachtelung aus» | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` steht auf `1`. Entfernen oder auf mindestens `2` setzen. |
 | Nach einem Abbruch sind Worktrees offen | Nichts löschen. Skill neu aufrufen; der Lead nimmt die Arbeit wieder auf. |
